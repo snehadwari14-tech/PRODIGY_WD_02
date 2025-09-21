@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stopwatch App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f7fa; margin: 0; }
+    .container {
+      max-width: 350px;
+      margin: 60px auto;
+      background: #fff;
+      padding: 2em;
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      text-align: center;
+    }
+    .time {
+      font-size: 2.5em;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 1em;
+    }
+    .controls button {
+      font-size: 1.1em;
+      padding: .7em 1.2em;
+      margin: .3em;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background .2s;
+      background: #e0e7ef;
+      color: #222;
+    }
+    .controls button:active {
+      background: #b7c6d9;
+    }
+    .controls button.start { background: #48d98b; color: #fff; }
+    .controls button.pause { background: #ffb347; color: #fff; }
+    .controls button.reset { background: #e05d5d; color: #fff; }
+    .controls button.lap { background: #3498db; color: #fff; }
+    .laps {
+      margin-top: 1.5em;
+      text-align: left;
+    }
+    .laps h3 { font-size: 1em; margin-bottom: .5em; }
+    .lap-list {
+      list-style: decimal inside;
+      padding: 0;
+      margin: 0;
+    }
+    .lap-list li {
+      padding: .3em 0;
+      font-size: 1.1em;
+      color: #333;
+      border-bottom: 1px solid #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="time" id="display">00:00:00.00</div>
+    <div class="controls">
+      <button class="start" id="startBtn">Start</button>
+      <button class="pause" id="pauseBtn">Pause</button>
+      <button class="reset" id="resetBtn">Reset</button>
+      <button class="lap" id="lapBtn">Lap</button>
+    </div>
+    <div class="laps" id="lapsContainer" style="display:none;">
+      <h3>Laps:</h3>
+      <ol class="lap-list" id="lapList"></ol>
+    </div>
+  </div>
+  <script>
+    let startTime = 0, elapsed = 0, timerInterval;
+    let running = false;
+    let laps = [];
+
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const lapsContainer = document.getElementById('lapsContainer');
+    const lapList = document.getElementById('lapList');
+
+    function formatTime(ms) {
+      const centi = Math.floor((ms % 1000) / 10);
+      const sec = Math.floor(ms / 1000) % 60;
+      const min = Math.floor(ms / (60 * 1000)) % 60;
+      const hr = Math.floor(ms / (60 * 60 * 1000));
+      return `${hr.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}.${centi.toString().padStart(2, '0')}`;
+    }
+
+    function updateDisplay() {
+      const now = running ? Date.now() - startTime + elapsed : elapsed;
+      display.textContent = formatTime(now);
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      startTime = Date.now();
+      timerInterval = setInterval(updateDisplay, 10);
+    }
+
+    function pause() {
+      if (!running) return;
+      running = false;
+      elapsed += Date.now() - startTime;
+      clearInterval(timerInterval);
+      updateDisplay();
+    }
+
+    function reset() {
+      running = false;
+      startTime = 0;
+      elapsed = 0;
+      laps = [];
+      clearInterval(timerInterval);
+      updateDisplay();
+      lapList.innerHTML = '';
+      lapsContainer.style.display = 'none';
+    }
+
+    function lap() {
+      if (!running) return;
+      const now = Date.now() - startTime + elapsed;
+      laps.push(now);
+      renderLaps();
+    }
+
+    function renderLaps() {
+      lapList.innerHTML = '';
+      laps.forEach((lapTime, idx) => {
+        const li = document.createElement('li');
+        li.textContent = `Lap ${idx+1}: ${formatTime(lapTime)}`;
+        lapList.appendChild(li);
+      });
+      lapsContainer.style.display = laps.length ? 'block' : 'none';
+    }
+
+    startBtn.addEventListener('click', start);
+    pauseBtn.addEventListener('click', pause);
+    resetBtn.addEventListener('click', reset);
+    lapBtn.addEventListener('click', lap);
+  </script>
+</body>
+</html>
